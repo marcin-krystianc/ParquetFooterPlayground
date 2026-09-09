@@ -51,7 +51,7 @@ uv run python parquet_footer_benchmarks_2026.py
 """
 
 import gc, random, sys, time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import humanize
@@ -134,7 +134,6 @@ class Leaf:
     ratio: float                    # modelled compressed / uncompressed ratio
     values_per_row: float = 1.0
     dictionary: bool = False        # dictionary-encoded (adds a dictionary page)
-    encodings: list[int] = field(default_factory=list)
 
 
 @dataclass
@@ -192,29 +191,15 @@ def prim(name, typ, **kw):
     """A primitive schema node of physical type `typ`."""
     return Node(name, typ=typ, **kw)
 
-def encodings(leaf):
-    """The encoding list a real writer would record for this column type."""
-    if leaf.dictionary:
-        return [parquet_thrift.Encoding.RLE_DICTIONARY, parquet_thrift.Encoding.PLAIN, parquet_thrift.Encoding.RLE]
-    if leaf.typ in (FLOAT, DOUBLE):
-        return [parquet_thrift.Encoding.BYTE_STREAM_SPLIT, parquet_thrift.Encoding.PLAIN, parquet_thrift.Encoding.RLE]
-    if leaf.typ in (I32, I64) and leaf.kind != "decimal":
-        return [parquet_thrift.Encoding.DELTA_BINARY_PACKED, parquet_thrift.Encoding.PLAIN, parquet_thrift.Encoding.RLE]
-    if leaf.typ == BA:
-        return [parquet_thrift.Encoding.DELTA_LENGTH_BYTE_ARRAY, parquet_thrift.Encoding.PLAIN, parquet_thrift.Encoding.RLE]
-    return [parquet_thrift.Encoding.PLAIN, parquet_thrift.Encoding.RLE]
-
 def leaf(path, typ, kind, width, ratio, **kw):
-    """Build a Leaf and fill in its encodings."""
-    out = Leaf(list(path), typ, kind, width, ratio, **kw)
-    out.encodings = encodings(out)
-    return out
+    """Build a Leaf."""
+    return Leaf(list(path), typ, kind, width, ratio, **kw)
 
 def opt_offset(x):
     """A dictionary page offset: the int itself, or None (field absent) when it is -1."""
     return int(x) if x >= 0 else None
 
-def thrift_schema(mod, meta, legacy=False):
+def thrift_schema(mod, meta):
     """The flat SchemaElement list a Thrift footer stores: a root node followed by every field."""
     out = [mod.SchemaElement(name="root", num_children=meta.top_fields)]
     for n in meta.schema:
@@ -222,8 +207,6 @@ def thrift_schema(mod, meta, legacy=False):
                   num_children=n.children or None, field_id=n.field_id, logicalType=n.logical)
         if n.type_length is not None:
             kw["type_length"] = n.type_length
-        if legacy:   # the "current" footer also keeps the deprecated/duplicate fields
-            kw.update(converted_type=n.converted, scale=n.scale, precision=n.precision)
         out.append(mod.SchemaElement(**kw))
     return out
 
@@ -240,11 +223,8 @@ def build_current(meta):
         for col, leaf_def in enumerate(meta.leaves):
             i = meta.idx(col, rg)
             columns.append(current_thrift.ColumnChunk(
-                file_offset=0,
                 meta_data=current_thrift.ColumnMetaData(
                     type=leaf_def.typ,
-                    encodings=leaf_def.encodings,
-                    path_in_schema=leaf_def.path,
                     codec=meta.codecs[i],
                     num_values=meta.num_values[i],
                     total_uncompressed_size=meta.uncompressed_sizes[i],
@@ -255,12 +235,10 @@ def build_current(meta):
             ))
         row_groups.append(current_thrift.RowGroup(
             columns=columns,
-            total_byte_size=sum(meta.uncompressed_sizes[meta.idx(col, rg)] for col in range(meta.columns)),
             num_rows=meta.rows[rg],
-            total_compressed_size=sum(meta.compressed_sizes[meta.idx(col, rg)] for col in range(meta.columns)),
         ))
-    buf = serialize(current_thrift.FileMetaData(version=2, schema=thrift_schema(current_thrift, meta, legacy=True),
-                                     num_rows=meta.row_count, row_groups=row_groups), COMPACT_PROTOCOL)
+    buf = serialize(current_thrift.FileMetaData(version=2, schema=thrift_schema(current_thrift, meta),
+                                     row_groups=row_groups), COMPACT_PROTOCOL)
     return dict(fmt="current", buf=buf, num_columns=meta.columns, num_row_groups=meta.row_groups, size=len(buf))
 
 
@@ -910,9 +888,9 @@ copy of every field.
 FileMetaData
 |
 +-- row_groups[0]
-|     +-- columns[0].meta_data -> ColumnMetaData { type, encodings, path_in_schema, codec,
-|     |                             num_values, total_uncompressed_size,
-|     |                             total_compressed_size, data_page_offset, ... }
+|     +-- columns[0].meta_data -> ColumnMetaData { type, codec, num_values,
+|     |                             total_uncompressed_size, total_compressed_size,
+|     |                             data_page_offset, ... }
 |     +-- columns[1].meta_data -> ColumnMetaData { same fields, own copy }
 |     +-- columns[N].meta_data -> ColumnMetaData { same fields, own copy }
 |
