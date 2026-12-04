@@ -91,7 +91,7 @@ FORMATS = ["current", "soa", "soa_fb", "soa_fb_lz4", "soa_fb_lz4_verified"]
 # object graph (much heavier per chunk than a sum); they are compared against each other.
 DISPLAY_FORMATS = FORMATS + ["pyarrow", "palletjack"]
 
-PROJECTIONS = [p / 10 for p in range(1, 10, 4)]              # fraction of columns read: 10%, 50%, 90%
+PROJECTIONS = [0.1, 0.9]              # fraction of columns read: 10%, 50%, 90%
 COLUMN_COUNTS = [4, 8, 16, 32, 64, 128, 256, 512, 1024]     # columns sweep (row groups fixed)
 ROW_GROUP_COUNTS = [4, 8, 16, 32, 64, 128, 256, 512, 1024]  # row-groups sweep (columns fixed)
 ROW_GROUPS_FIXED = 100   # row groups held constant during the columns sweep
@@ -994,6 +994,66 @@ Decoder caveat:
 """
 
 
+THRIFT_SKIP_DOC = """\
+## Thrift skipping benchmark
+
+`bench/` is a standalone C++ benchmark of walking a Thrift compact footer without decoding it
+("skipping"), following the dev@parquet thread
+[Thrift experiment with lazy ColumnChunk parsing](https://lists.apache.org/thread/klzxmhj45kwcsjrs111qz5jdx5k5vvvp).
+It reads the `current` and `soa` footers from the sweeps plus real pyarrow footers.
+
+- T1 - generated `FileMetaData::read`, full decode.
+- T0 - libthrift's generic `skip()`, which the generated code calls for unknown fields.
+- S1 - hand-written skipper: explicit stack, byte-at-a-time varints.
+- C - S1 that also counts integer and double values.
+- W1 - two-stage skipper: an AVX2 pass splits the buffer into varint tokens, then int fields and
+  int lists are skipped by token count.
+
+The output also has scalar variants S2/S3 and X variants that record ColumnChunk offsets.
+Timings: i7-12700 under WSL2, `g++ -O3 -march=native`, fastest of 15 runs, footer in memory.
+
+```text
+real pyarrow footer, 1024 columns x 100 row groups
+11.2 MB, 102,400 chunks, 2,050,452 integers, 0 doubles
+
+variant   read_ms   range over 5 builds
+C             7.8       6.3 - 9.2
+T0           26.9      24.4 - 35.8
+T1           50.6      43.8 - 56.2
+```
+
+Same shape for all three footers. An item is one field, stop byte or list element.
+
+```text
+ns per item    current     soa    real
+T1                6.83    3.09   11.20
+T0                5.09    3.59    5.95
+S1                1.40    1.55    1.71
+W1                1.45    1.07    2.61
+```
+
+Findings:
+- Skipping by hand is 3-4x faster than Thrift's skip and 5-7x faster than the full decode, in
+  every build tested (g++ -O2/-O3/-flto/aligned, clang++ -O3). Absolute times move by up to 40%
+  between builds.
+- The limit is per field, not per byte: each field's start depends on the previous varint's
+  length. The skippers run 30-60x slower than a plain AVX2 scan of the same bytes.
+- W1 wins on soa, where int lists are skipped by count, but loses on the real footer, where
+  binaries and other non-int values fall back to byte-by-byte skipping.
+- Thrift's skip is slow mainly because of its protocol and transport layers (out-of-line calls,
+  per-read bookkeeping), not recursion or string copies. A faster skip belongs in libthrift, not
+  the Thrift compiler.
+
+Requires g++, thrift-compiler and libthrift-dev of the same version:
+
+```bash
+cd bench
+make data   # writes the footers to bench/data (uses the repo .venv)
+make run    # release build, checks, then timings pinned to CPU 2
+make fuzz   # optional: ASan/UBSan mutation fuzz
+```
+"""
+
 # One entry per sweep: (sweep name, extra pivot index columns, x-axis label, table title).
 SWEEPS = [
     ("columns", ["chunks"], "n_columns", f"COLUMNS sweep — {ROW_GROUPS_FIXED} row groups fixed"),
@@ -1057,7 +1117,7 @@ def markdown_report(results):
                 f"![{title} — footer size]({plot_filename(sweep, 'bytes')})\n",
                 "```text", _size_pivot(results, sweep, extra, x_name).to_string(), "```",
             ]
-    out += ["\n",CONCLUSIONS]
+    out += ["\n", CONCLUSIONS, "\n", THRIFT_SKIP_DOC]
     return "\n".join(out) + "\n"
 
 

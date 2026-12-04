@@ -4,3 +4,7 @@
 /palletjack_cache
 /__pycache__
 *.so
+/bench/gen
+/bench/data
+/bench/skip_bench
+/bench/skip_bench_asan

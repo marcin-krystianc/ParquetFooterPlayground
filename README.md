@@ -172,33 +172,24 @@ projection). It is a size-on-disk metric, not necessarily the bytes touched by a
 ```text
 format                           current    soa  soa_fb  soa_fb_lz4  soa_fb_lz4_verified  pyarrow  palletjack
 projection_pct n_columns chunks                                                                              
-10             4         400       0.050  0.014   0.000       0.006                0.006    0.198       0.057
-               8         800       0.094  0.031   0.000       0.011                0.011    0.385       0.055
-               16        1600      0.183  0.049   0.000       0.020                0.020    0.760       0.102
-               32        3200      0.343  0.096   0.000       0.039                0.039    1.442       0.145
-               64        6400      0.681  0.190   0.001       0.061                0.064    2.769       0.290
-               128       12800     1.426  0.384   0.001       0.099                0.100    5.396       0.592
-               256       25600     2.776  0.763   0.002       0.204                0.197   10.959       1.156
-               512       51200     5.754  1.537   0.003       0.399                0.400   22.400       2.218
-               1024      102400   11.354  3.331   0.005       0.841                0.848   45.309       4.352
-50             4         400       0.049  0.014   0.000       0.006                0.006    0.193       0.100
-               8         800       0.097  0.028   0.000       0.011                0.011    0.366       0.189
-               16        1600      0.174  0.049   0.001       0.020                0.020    0.756       0.365
-               32        3200      0.348  0.097   0.001       0.039                0.039    1.460       0.756
-               64        6400      0.696  0.190   0.002       0.062                0.065    2.796       1.382
-               128       12800     1.394  0.370   0.003       0.099                0.099    5.428       2.671
-               256       25600     2.891  0.779   0.006       0.202                0.204   10.860       5.269
-               512       51200     5.678  1.531   0.011       0.409                0.409   22.441      11.150
-               1024      102400   11.411  3.034   0.023       0.818                0.817   45.051      23.724
-90             4         400       0.050  0.014   0.000       0.006                0.006    0.189       0.189
-               8         800       0.095  0.025   0.001       0.011                0.011    0.386       0.310
-               16        1600      0.181  0.049   0.001       0.021                0.021    0.734       0.622
-               32        3200      0.342  0.097   0.002       0.040                0.040    1.445       1.338
-               64        6400      0.683  0.187   0.003       0.064                0.065    2.669       2.402
-               128       12800     1.366  0.374   0.005       0.100                0.100    5.455       4.938
-               256       25600     2.854  0.757   0.010       0.202                0.203   10.885       9.879
-               512       51200     5.715  1.570   0.019       0.417                0.421   22.183      20.181
-               1024      102400   11.732  3.151   0.042       0.830                0.834   44.789      40.932
+10             4         400       0.050  0.014   0.000       0.006                0.006    0.187       0.058
+               8         800       0.091  0.025   0.000       0.011                0.011    0.363       0.056
+               16        1600      0.190  0.051   0.000       0.021                0.022    0.715       0.101
+               32        3200      0.352  0.097   0.000       0.044                0.042    1.480       0.150
+               64        6400      0.671  0.188   0.001       0.060                0.063    2.693       0.266
+               128       12800     1.390  0.377   0.001       0.100                0.100    5.318       0.612
+               256       25600     2.898  0.761   0.001       0.194                0.195   10.568       1.177
+               512       51200     5.809  1.577   0.003       0.412                0.412   21.985       2.240
+               1024      102400   11.116  2.986   0.005       0.805                0.800   43.629       4.255
+90             4         400       0.050  0.014   0.000       0.006                0.006    0.187       0.185
+               8         800       0.096  0.027   0.001       0.011                0.011    0.363       0.310
+               16        1600      0.179  0.049   0.001       0.021                0.022    0.748       0.606
+               32        3200      0.344  0.097   0.002       0.040                0.040    1.454       1.258
+               64        6400      0.699  0.189   0.003       0.062                0.062    2.721       2.419
+               128       12800     1.388  0.375   0.005       0.102                0.102    5.384       4.853
+               256       25600     2.804  0.752   0.010       0.202                0.203   10.902       9.536
+               512       51200     5.720  1.538   0.019       0.414                0.417   21.913      19.680
+               1024      102400   11.323  3.071   0.039       0.825                0.832   43.969      39.391
 ```
 
 **footer_bytes**
@@ -228,33 +219,24 @@ n_columns chunks
 ```text
 format                              current    soa  soa_fb  soa_fb_lz4  soa_fb_lz4_verified  pyarrow  palletjack
 projection_pct n_row_groups chunks                                                                              
-10             4            400       0.055  0.023   0.000       0.007                0.007    0.315       0.029
-               8            800       0.097  0.034   0.000       0.010                0.011    0.520       0.048
-               16           1600      0.177  0.057   0.000       0.016                0.016    0.847       0.079
-               32           3200      0.362  0.104   0.000       0.029                0.029    1.586       0.152
-               64           6400      0.683  0.196   0.001       0.059                0.056    2.844       0.289
-               128          12800     1.410  0.374   0.001       0.097                0.097    5.359       0.627
-               256          25600     2.887  0.727   0.001       0.193                0.193   10.752       1.166
-               512          51200     5.712  1.532   0.002       0.401                0.394   22.126       2.279
-               1024         102400   11.435  2.917   0.004       0.820                0.821   44.847       4.519
-50             4            400       0.055  0.022   0.000       0.006                0.007    0.317       0.124
-               8            800       0.102  0.035   0.000       0.010                0.011    0.507       0.208
-               16           1600      0.187  0.058   0.001       0.016                0.017    0.854       0.385
-               32           3200      0.365  0.107   0.001       0.031                0.030    1.580       0.749
-               64           6400      0.672  0.194   0.002       0.049                0.049    2.747       1.379
-               128          12800     1.395  0.368   0.003       0.097                0.098    5.245       2.671
-               256          25600     2.893  0.732   0.005       0.198                0.196   10.881       5.509
-               512          51200     5.523  1.534   0.010       0.407                0.406   22.335      10.794
-               1024         102400   11.538  3.141   0.020       0.874                0.842   44.524      22.606
-90             4            400       0.056  0.022   0.001       0.006                0.007    0.315       0.213
-               8            800       0.101  0.035   0.001       0.010                0.011    0.519       0.386
-               16           1600      0.184  0.057   0.001       0.016                0.017    0.858       0.695
-               32           3200      0.350  0.108   0.001       0.029                0.030    1.491       1.284
-               64           6400      0.687  0.193   0.003       0.052                0.052    2.739       2.415
-               128          12800     1.347  0.373   0.005       0.099                0.100    5.221       4.789
-               256          25600     2.815  0.754   0.009       0.203                0.199   10.656       9.541
-               512          51200     5.727  1.472   0.017       0.408                0.412   22.144      19.898
-               1024         102400   11.415  2.983   0.033       0.841                0.834   44.772      40.706
+10             4            400       0.058  0.024   0.000       0.007                0.007    0.345       0.028
+               8            800       0.097  0.034   0.000       0.010                0.011    0.499       0.048
+               16           1600      0.193  0.067   0.000       0.017                0.018    0.848       0.092
+               32           3200      0.362  0.129   0.000       0.034                0.032    1.517       0.147
+               64           6400      0.686  0.195   0.001       0.049                0.049    2.847       0.285
+               128          12800     1.384  0.376   0.001       0.096                0.097    5.308       0.571
+               256          25600     2.861  0.745   0.001       0.197                0.198   10.429       1.161
+               512          51200     5.643  1.459   0.002       0.394                0.394   21.489       2.166
+               1024         102400   11.342  2.943   0.004       0.815                0.810   43.231       4.553
+90             4            400       0.056  0.023   0.001       0.006                0.007    0.325       0.219
+               8            800       0.098  0.034   0.001       0.010                0.011    0.488       0.362
+               16           1600      0.236  0.086   0.002       0.023                0.024    0.850       0.696
+               32           3200      0.360  0.104   0.001       0.029                0.030    1.574       1.292
+               64           6400      0.704  0.197   0.002       0.050                0.054    2.830       2.425
+               128          12800     1.378  0.371   0.005       0.098                0.099    5.242       4.723
+               256          25600     2.824  0.733   0.009       0.199                0.201   10.549       9.502
+               512          51200     5.640  1.472   0.017       0.406                0.409   21.830      19.509
+               1024         102400   11.434  2.975   0.033       0.838                0.840   43.279      39.553
 ```
 
 **footer_bytes**
@@ -316,3 +298,61 @@ Decoder caveat:
   close to optimal: the struct-of-arrays collapses the footer into a few primitive arrays, so the
   decode is already little more than a varint scan with little per-field work left to remove.
 
+
+## Thrift skipping benchmark
+
+`bench/` is a standalone C++ benchmark of walking a Thrift compact footer without decoding it
+("skipping"), following the dev@parquet thread
+[Thrift experiment with lazy ColumnChunk parsing](https://lists.apache.org/thread/klzxmhj45kwcsjrs111qz5jdx5k5vvvp).
+It reads the `current` and `soa` footers from the sweeps plus real pyarrow footers.
+
+- T1 - generated `FileMetaData::read`, full decode.
+- T0 - libthrift's generic `skip()`, which the generated code calls for unknown fields.
+- S1 - hand-written skipper: explicit stack, byte-at-a-time varints.
+- C - S1 that also counts integer and double values.
+- W1 - two-stage skipper: an AVX2 pass splits the buffer into varint tokens, then int fields and
+  int lists are skipped by token count.
+
+The output also has scalar variants S2/S3 and X variants that record ColumnChunk offsets.
+Timings: i7-12700 under WSL2, `g++ -O3 -march=native`, fastest of 15 runs, footer in memory.
+
+```text
+real pyarrow footer, 1024 columns x 100 row groups
+11.2 MB, 102,400 chunks, 2,050,452 integers, 0 doubles
+
+variant   read_ms   range over 5 builds
+C             7.8       6.3 - 9.2
+T0           26.9      24.4 - 35.8
+T1           50.6      43.8 - 56.2
+```
+
+Same shape for all three footers. An item is one field, stop byte or list element.
+
+```text
+ns per item    current     soa    real
+T1                6.83    3.09   11.20
+T0                5.09    3.59    5.95
+S1                1.40    1.55    1.71
+W1                1.45    1.07    2.61
+```
+
+Findings:
+- Skipping by hand is 3-4x faster than Thrift's skip and 5-7x faster than the full decode, in
+  every build tested (g++ -O2/-O3/-flto/aligned, clang++ -O3). Absolute times move by up to 40%
+  between builds.
+- The limit is per field, not per byte: each field's start depends on the previous varint's
+  length. The skippers run 30-60x slower than a plain AVX2 scan of the same bytes.
+- W1 wins on soa, where int lists are skipped by count, but loses on the real footer, where
+  binaries and other non-int values fall back to byte-by-byte skipping.
+- Thrift's skip is slow mainly because of its protocol and transport layers (out-of-line calls,
+  per-read bookkeeping), not recursion or string copies. A faster skip belongs in libthrift, not
+  the Thrift compiler.
+
+Requires g++, thrift-compiler and libthrift-dev of the same version:
+
+```bash
+cd bench
+make data   # writes the footers to bench/data (uses the repo .venv)
+make run    # release build, checks, then timings pinned to CPU 2
+make fuzz   # optional: ASan/UBSan mutation fuzz
+```
